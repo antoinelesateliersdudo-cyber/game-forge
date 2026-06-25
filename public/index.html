@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GameForge AI</title>
+<style>
+:root{--bg:#070914;--panel:#101527;--panel2:#171d34;--line:#293251;--text:#f6f7ff;--muted:#a8b0c8;--cyan:#63e6ff;--violet:#9c7cff;--green:#62e6a7;--danger:#ff6b81}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 0,#192447 0,transparent 35%),radial-gradient(circle at 90% 10%,#271843 0,transparent 32%),var(--bg);color:var(--text);font-family:Inter,Segoe UI,Arial,sans-serif;min-height:100vh}
+header{padding:34px 20px 18px;text-align:center}h1{font-size:clamp(34px,6vw,64px);margin:0;background:linear-gradient(90deg,var(--cyan),#fff,var(--violet));background-clip:text;color:transparent}header p{color:var(--muted);font-size:18px;margin:10px auto;max-width:760px}
+.app{width:min(1260px,calc(100% - 28px));margin:auto;padding-bottom:40px}.panel{background:linear-gradient(180deg,rgba(23,29,52,.96),rgba(13,18,35,.96));border:1px solid var(--line);border-radius:22px;box-shadow:0 24px 80px #0007;padding:22px;margin-top:18px}
+.status{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:14px}.dot{width:10px;height:10px;border-radius:50%;background:#f2b84b;box-shadow:0 0 14px currentColor}.dot.ready{background:var(--green)}.dot.error{background:var(--danger)}
+label{display:block;font-weight:800;margin:18px 0 8px}textarea,select{width:100%;border:1px solid var(--line);background:#090d1b;color:white;border-radius:14px;padding:14px;font-size:16px;outline:none}textarea{min-height:160px;resize:vertical;line-height:1.5}textarea:focus,select:focus{border-color:var(--cyan);box-shadow:0 0 0 3px #63e6ff1c}
+.options{display:grid;grid-template-columns:1fr 1fr;gap:14px}.check{display:flex;gap:10px;align-items:center;background:#0b1020;border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:14px}.check input{width:18px;height:18px}.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}button{border:0;border-radius:13px;padding:13px 18px;font-size:15px;font-weight:850;cursor:pointer}.primary{background:linear-gradient(135deg,var(--cyan),var(--violet));color:#060914}.secondary{background:#252e4d;color:white}.primary:disabled{opacity:.45;cursor:not-allowed}
+.examples{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.chip{border:1px solid var(--line);background:#11182b;color:#cbd2e7;padding:8px 11px;border-radius:999px;font-size:13px;cursor:pointer}.chip:hover{border-color:var(--cyan)}
+.progress{display:none;margin-top:18px;background:#090d1b;border:1px solid var(--line);border-radius:14px;padding:16px}.progress.show{display:block}.bar{height:8px;background:#222b47;border-radius:20px;overflow:hidden;margin-top:10px}.bar span{display:block;height:100%;width:35%;background:linear-gradient(90deg,var(--cyan),var(--violet));border-radius:20px;animation:load 1.2s infinite ease-in-out}@keyframes load{0%{transform:translateX(-110%)}100%{transform:translateX(350%)}}
+.error{display:none;color:#ffd4da;background:#381522;border:1px solid #743044;border-radius:12px;padding:13px;margin-top:14px}.error.show{display:block}.result{display:none}.result.show{display:block}.resultHead{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:12px}.resultHead h2{margin:0}iframe{width:100%;height:720px;border:1px solid var(--line);border-radius:16px;background:black}.notice{font-size:13px;color:var(--muted);margin-top:10px}
+@media(max-width:700px){.options{grid-template-columns:1fr}iframe{height:590px}.panel{padding:16px}}
+</style>
+</head>
+<body>
+<header><h1>GameForge AI</h1><p>Décris réellement ton idée. L’IA écrit un mini-jeu HTML5 original, jouable et téléchargeable, au lieu de simplement changer quelques icônes.</p></header>
+<main class="app">
+<section class="panel">
+<div class="status"><span id="dot" class="dot"></span><span id="statusText">Vérification du moteur…</span></div>
+<label for="prompt">Décris le jeu avec ses règles, son ambiance et son objectif</label>
+<textarea id="prompt" placeholder="Exemple : Un chevalier explore une forêt en vue de côté. Il peut courir et sauter, récupérer 15 cristaux, combattre des fantômes avec une épée, trouver une clé et atteindre un portail avant la fin du temps. Je veux des particules, une difficulté progressive et un boss final."></textarea>
+<div class="examples">
+<button class="chip" data-example="Un chevalier explore une forêt en vue de côté. Il court, saute, collecte 15 cristaux, combat des fantômes avec une épée, trouve une clé puis affronte un boss devant un portail magique.">Chevalier</button>
+<button class="chip" data-example="Un vaisseau vu du dessus protège une planète contre des vagues de météorites et de drones. Le joueur débloque un tir triple, un bouclier et affronte un vaisseau-mère.">Space shooter</button>
+<button class="chip" data-example="Un jeu de survie dans une base polaire. Le joueur répare trois générateurs, cherche des batteries dans un labyrinthe, évite une créature et doit rejoindre l'hélicoptère avant la tempête.">Survie polaire</button>
+</div>
+<div class="options">
+<div><label for="difficulty">Difficulté</label><select id="difficulty"><option>Adaptative</option><option>Facile</option><option>Moyenne</option><option>Difficile</option></select></div>
+<div><label for="visual">Style visuel</label><select id="visual"><option>Moderne et immersif</option><option>Pixel art</option><option>Cartoon</option><option>Néon futuriste</option><option>Sombre et réaliste</option></select></div>
+</div>
+<label class="check"><input type="checkbox" id="mobile" checked> Prévoir aussi les commandes tactiles</label>
+<div class="actions"><button id="generate" class="primary">Créer réellement le jeu</button><button id="clear" class="secondary">Effacer</button></div>
+<div id="progress" class="progress"><strong id="progressText">L’IA conçoit les mécaniques et écrit le code…</strong><div class="bar"><span></span></div></div>
+<div id="error" class="error"></div>
+</section>
+<section id="result" class="panel result">
+<div class="resultHead"><div><h2>Jeu généré</h2><div class="notice">Le jeu ci-dessous est un fichier autonome produit à partir de ta demande.</div></div><div class="actions"><button id="reload" class="secondary">Recommencer</button><button id="fullscreen" class="secondary">Plein écran</button><button id="download" class="primary">Télécharger le HTML</button></div></div>
+<iframe id="preview" sandbox="allow-scripts allow-pointer-lock" title="Jeu généré"></iframe>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);let generated='',url='';
+async function status(){try{const r=await fetch('/api/status');const j=await r.json();$('dot').className='dot '+(j.ready?'ready':'error');$('statusText').textContent=j.ready?`Moteur IA prêt — ${j.model}`:'Clé API non configurée sur le serveur';$('generate').disabled=!j.ready}catch{$('dot').className='dot error';$('statusText').textContent='Serveur indisponible';$('generate').disabled=true}}
+function showError(msg=''){$('error').textContent=msg;$('error').classList.toggle('show',Boolean(msg))}
+function filename(){return(($('prompt').value.split(/[.!?]/)[0]||'jeu-ai').slice(0,55).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''))+'.html'}
+document.querySelectorAll('[data-example]').forEach(b=>b.onclick=()=>{$('prompt').value=b.dataset.example;$('prompt').focus()});
+$('clear').onclick=()=>{$('prompt').value='';showError()};
+$('generate').onclick=async()=>{const prompt=$('prompt').value.trim();if(prompt.length<12)return showError('Décris le jeu avec au moins une phrase complète.');showError();$('progress').classList.add('show');$('generate').disabled=true;$('progressText').textContent='L’IA conçoit les règles, les niveaux et les graphismes…';try{const r=await fetch('/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt,options:{difficulty:$('difficulty').value,visualStyle:$('visual').value,mobile:$('mobile').checked}})});const j=await r.json();if(!r.ok)throw new Error(j.error||'Échec de la génération');generated=j.html;if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(new Blob([generated],{type:'text/html'}));$('preview').src=url;$('result').classList.add('show');$('result').scrollIntoView({behavior:'smooth'});}catch(e){showError(e.message)}finally{$('progress').classList.remove('show');$('generate').disabled=false}};
+$('reload').onclick=()=>{if(url)$('preview').src=url};$('fullscreen').onclick=()=>{const f=$('preview');if(f.requestFullscreen)f.requestFullscreen()};$('download').onclick=()=>{if(!generated)return;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([generated],{type:'text/html'}));a.download=filename();a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};status();
+</script>
+</body>
+</html>
